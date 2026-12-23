@@ -343,7 +343,7 @@ function puxarCabos(){cam.updateMatrixWorld();for(const c of cabos){
  c.fio.instanceMatrix.needsUpdate=true}}
 
 // andar, olhar, sentar e pregar
-let yaw=0,pitch=.12,px=cx+Math.random()*4-2,pz=-27.5,olho=1.1,pe=-.5,sentado=false,foco=null,antesFoco='igreja';const teclas={},olhando=new Map(),ray=new T.Raycaster();
+let yaw=0,pitch=.12,px=cx+Math.random()*1.4-.7,pz=-27.5,olho=1.1,pe=-.5,sentado=false,foco=null,antesFoco='igreja';const teclas={},olhando=new Map(),ray=new T.Raycaster();
 const altura=(x,z)=>{const k=x-cx,a=Math.abs(k);
  if(Math.abs(k-8.6)<.9&&z<-10&&z>-17)return -.5+(-10-z)*3.7/7;
  if(pe>1.5&&z<=-17)return 3.2;
@@ -503,8 +503,8 @@ addEventListener('resize',medir);trocar('igreja');
  const raiz=document.documentElement,pedir=raiz.requestFullscreen||raiz.webkitRequestFullscreen,pode=!!pedir&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
  const volta=ui('button','⛶ Tela cheia',BT+'position:absolute;right:8px;top:142px;z-index:3;font-size:13px;display:none');
  const mostra=()=>volta.style.display=pode&&!(document.fullscreenElement||document.webkitFullscreenElement)?'block':'none';
- const cheia=()=>{if(pode)Promise.resolve(pedir.call(raiz,{navigationUI:'hide'})).then(()=>screen.orientation.lock('landscape')).catch(()=>{}).then(mostra)};
- volta.onclick=cheia;for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,mostra);
+ const cheia=()=>{if(pode)Promise.resolve(pedir.call(raiz,{navigationUI:'hide'})).catch(()=>{}).then(mostra)};
+ volta.onclick=cheia;for(const ev of['fullscreenchange','webkitfullscreenchange','orientationchange'])addEventListener(ev,()=>setTimeout(medir,400),true);for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,mostra);
  const capa=ui('div','','position:fixed;inset:0;z-index:50;background:#0d0f16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center',document.body);
  ui('div','Vida de Banda','font:italic 700 36px Georgia,serif;color:#f2d27a',capa);
  const entrar=ui('button','▶ Entrar no jogo',BT+'background:#b8175c;font-size:20px;padding:16px 28px',capa);
