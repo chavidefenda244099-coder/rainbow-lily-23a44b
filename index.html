@@ -539,8 +539,8 @@ function aplicaMundo(w){if(!Array.isArray(w.c)||!Array.isArray(w.k))return;versa
 function tocarDe([,t,a,b,c]){if(!ac||ac.state!=='running')return;remoto=true;
  if(t==='d'&&['ataque','ataque2','ataque3','surdo2','eletro','conducao','chimbal','aberto','pedal','caixa','bumbo','tom1','tom2','surdo','buzina'].includes(a))tocar(a);else if(t==='n'&&a>=20&&a<=90)nota(a|0,!!b,c|0);else if(t==='f'&&typeof a==='string')reage(a.slice(0,60));else if(t==='p'&&a>=48&&a<=72)piano(a|0);remoto=false}
 function avatar(c){const g=new T.Group();sc.add(g);const em=pessoa(0,0,0,CORES_P[c],0,true),se=pessoa(0,0,0,CORES_P[c],0,false);g.add(em.g,se.g);em.g.userData={};se.g.userData={};
- const ins={};for(const k of['gui','bai']){const o=ins[k]=inst[k].g.clone();o.rotation.set(0,0,-1.35);o.scale.setScalar(.55);g.add(o)}
- const t=ins.tec=tec.clone();t.position.set(0,.95,.45);t.rotation.set(.1,Math.PI,0);t.scale.setScalar(.45);g.add(t);
+ const ins={};for(const k of['gui','bai']){let o;try{o=inst[k].g.clone()}catch(x){o=new T.Group()}ins[k]=o;o.rotation.set(0,0,-1.35);o.scale.setScalar(.55);g.add(o)}
+ let t;try{t=tec.clone()}catch(x){t=new T.Group()}ins.tec=t;t.position.set(0,.95,.45);t.rotation.set(.1,Math.PI,0);t.scale.setScalar(.45);g.add(t);
  const cv2=document.createElement('canvas');cv2.width=256;cv2.height=64;const q=cv2.getContext('2d');q.fillStyle='#000a';q.fillRect(0,0,256,64);q.fillStyle='#fff';q.font='bold 36px system-ui';q.textAlign='center';q.fillText(NOMES[c],128,44);
  const n=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv2)}));n.scale.set(.6,.15,1);n.raycast=()=>{};g.add(n);const baquetas=se.bp.map(b=>{const v=cil(.012,.4,madeira,b,0,-.45,.18);v.rotation.x=Math.PI/2;v.raycast=()=>{};return v});const [pano,pl]=em.bp[0].children.map(o=>o.material),parte=(r,m)=>cil(r,1,m,g,0,0,0),toc=[0,1].map(()=>({a:parte(.05,pano),b:parte(.04,pano),m:M(new T.SphereGeometry(.048,10,8),pl,g)})),alca=parte(.014,preto),mc=new T.Group();g.add(mc);cil(.018,.14,preto,mc,0,-.07,0);M(new T.SphereGeometry(.035,10,8),cromo,mc);g.traverse(o=>{o.raycast=()=>{}});return{g,em,se,ins,n,c,toc,alca,mc,fase:0,anda:0,lado:0,novo:1}}
 function sincroniza(t){
@@ -564,22 +564,24 @@ function sincroniza(t){
  for(const k of['gui','bai'])inst[k].g.visible=modo!==k&&![...avs.values()].some(a=>a.d.m===k)}
 (async()=>{await new Promise(f=>setTimeout(f,500));const rm=await salaP2P();if(!rm){chip.textContent='👥 jogando sozinho';return}room=rm;placar();ouvirVozes();
  room.onPeers(({peers})=>{const vivos=new Set();
-  for(const p of peers){if(p.sameTab){meuId=p.peer;continue}const d=p.presence;if(p.kind!=='viewer'||typeof d.x!=='number')continue;vivos.add(p.peer);
+  for(const p of peers)seguro('entrada',()=>{if(p.sameTab){meuId=p.peer;return}const d=p.presence;if(p.kind!=='viewer'||typeof d.x!=='number')return;vivos.add(p.peer);
    const c=(d.c>>>0)%6,ev=Array.isArray(d.ev)?d.ev.filter(Array.isArray):[];let a=avs.get(p.peer);
-   if(!a||a.c!==c){const visto=a?a.seq:Math.max(0,...ev.map(e=>+e[0]||0));if(a)sc.remove(a.g);if(!a)acontece('visita');a=avatar(c);a.seq=visto;avs.set(p.peer,a)}
+   if(!a||a.c!==c){const visto=a?a.seq:Math.max(0,...ev.map(e=>+e[0]||0));if(a)sc.remove(a.g);if(!a)acontece('visita');const n0=sc.children.length;try{a=avatar(c)}catch(x){while(sc.children.length>n0)sc.remove(sc.children[sc.children.length-1]);avs.delete(p.peer);throw x}a.seq=visto;avs.set(p.peer,a)}
    if(d.j>0&&!(a.d&&a.d.j>0))acontece('pulo');a.d=d;for(const e of ev)if(e[0]>a.seq){a.seq=e[0];a.t=performance.now();a.lado^=1;if(e[1]==='d'){const som=e[2]==='aberto'||e[2]==='pedal'?'chimbal':e[2];for(const q of pecas)if(q.som===som)q.t=a.t}tocarDe(e)}
-   const w=d.w;if(w&&(w.n>versao||w.n===versao&&w.a>autor))aplicaMundo(w)}
+   const w=d.w;if(w&&(w.n>versao||w.n===versao&&w.a>autor))aplicaMundo(w)});
   for(const[id,a]of avs)if(!vivos.has(id)){sc.remove(a.g);avs.delete(id)}placar()},()=>{room=null;chip.textContent='👥 multiplayer indisponível'})})();
 let ultimo=performance.now(),sombra=0;
+const falhas=new Set(),seguro=(nome,f)=>{try{f()}catch(e){const m=nome+': '+e.message;if(!falhas.has(m)){falhas.add(m);console.error(e);const d=ui('div','Erro '+m,'position:absolute;left:8px;right:8px;bottom:4px;z-index:9;background:#b00020;color:#fff;font:12px system-ui;padding:6px;pointer-events:none');setTimeout(()=>d.remove(),15000)}}};
 (function quadro(){
+ requestAnimationFrame(quadro);
  const a=performance.now(),dt=Math.min(.05,(a-ultimo)/1000);ultimo=a;
  for(const p of pecas){const prato=/chi|ata|con/.test(p.som),s=Math.max(0,1-(a-p.t)/(prato?900:160));if(prato)p.g.rotation.z=Math.sin((a-p.t)/45)*s*.13;else p.g.position.y=p.y-s*s*.018}
  for(const g of folhas)g.rotation.y+=((portaAberta?-g.userData.s*1.9:0)-g.rotation.y)*.12;
  if(ventila)for(const v of ventiladores)v.rotation.z+=dt*8;
  if(modo==='bat'){maos.forEach(h=>mover(h,a));const y=Math.PI+bY,p=-.842+bP;cam.lookAt(Math.sin(y)*Math.cos(p),2.25+Math.sin(p),1+Math.cos(y)*Math.cos(p))}else{andar(dt);if(!foco)maosNaTela(a)}
  for(const g of carros){const p=g.position;p.addScaledVector(g.userData.dir,g.userData.vel*dt);if(p.x>70)p.x=-64;else if(p.x<-64)p.x=70;if(p.z>30)p.z=-80;else if(p.z<-80)p.z=30}
- culto();if(modo==='bai'||modo==='gui')pintaBaixo(a);
- sincroniza(a);puxarCabos();ren.render(sc,cam);requestAnimationFrame(quadro);
+ seguro('culto',culto);if(modo==='bai'||modo==='gui')seguro('braço',()=>pintaBaixo(a));
+ seguro('amigo',()=>sincroniza(a));seguro('cabos',puxarCabos);ren.render(sc,cam);
 })();
 })();
 </script>
