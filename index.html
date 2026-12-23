@@ -3,9 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Vida de Banda</title>
 <meta name="claude:search" content="Jogo de banda em 3D em primeira pessoa: a pessoa anda por uma rua até uma igreja, entra, senta nos bancos, interage com os objetos e toca bateria, guitarra ou baixo, ligando cabos na mesa de som e no amplificador com botões giratórios. Tem teclado e multiplayer: amigos entram na mesma sala, cada um com seu personagem. Simulador de instrumentos.">
 <style>
@@ -21,7 +18,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 (()=>{
 let ren;try{ren=new THREE.WebGLRenderer({antialias:true})}catch(e){document.body.textContent='Este aparelho não abriu o 3D.';return}
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),sc=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.05,220);
-sc.background=new T.Color(0x0d0f16);ren.setPixelRatio(Math.min(devicePixelRatio,1.25));ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;document.body.appendChild(ren.domElement);
+sc.background=new T.Color(0x0d0f16);ren.setPixelRatio(Math.min(devicePixelRatio,1.25));ren.shadowMap.enabled=false;ren.shadowMap.autoUpdate=false;document.body.appendChild(ren.domElement);
 const mat=(c,m=0,r=.7)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const casco=mat(0x9c1530,.45,.28),cromo=mat(0xd8dde4,.85,.25),latao=mat(0xd6a83c,.75,.32),pele=mat(0xece8dc),pelem=mat(0xd99a78),camisa=mat(0x22242c),madeira=mat(0xd6a86a),preto=mat(0x141418);
 function M(g,m,p,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
@@ -343,7 +340,7 @@ function puxarCabos(){cam.updateMatrixWorld();for(const c of cabos){
  c.fio.instanceMatrix.needsUpdate=true}}
 
 // andar, olhar, sentar e pregar
-let yaw=0,pitch=.12,px=cx+Math.random()*1.4-.7,pz=-27.5,olho=1.1,pe=-.5,sentado=false,foco=null,antesFoco='igreja';const teclas={},olhando=new Map(),ray=new T.Raycaster();
+let yaw=0,pitch=.12,px=cx+Math.random()*4-2,pz=-27.5,olho=1.1,pe=-.5,sentado=false,foco=null,antesFoco='igreja';const teclas={},olhando=new Map(),ray=new T.Raycaster();
 const altura=(x,z)=>{const k=x-cx,a=Math.abs(k);
  if(Math.abs(k-8.6)<.9&&z<-10&&z>-17)return -.5+(-10-z)*3.7/7;
  if(pe>1.5&&z<=-17)return 3.2;
@@ -498,19 +495,6 @@ function nota(midi,baixo,corda,k2){const k=(baixo?'b':'g')+midi;
   else{const n=Math.round(SR/f),g=Math.pow(.001,1/(f*3.5));let u=0;for(let i=0;i<d.length;i++){if(i<n){u=(u+Math.random()*2-1)/1.7;d[i]=u}else d[i]=(d[i-n]+d[i-n+1])*.5*g}}})}
  acontece(baixo?'bai':'gui',midi);emitir('n',midi,baixo?1:0,corda);const v=(baixo?'b':'g')+corda;cala(vozes[v]);vozes[v]=solta(k,baixo?.9:.7,(()=>{const r=rota(k2||(baixo?'bai':'gui'));return r?aparelhos[r.tipo].in:fraco})())}
 addEventListener('resize',medir);trocar('igreja');
-// tela cheia ao entrar
-(()=>{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
- const raiz=document.documentElement,pedir=raiz.requestFullscreen||raiz.webkitRequestFullscreen,pode=!!pedir&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
- const volta=ui('button','⛶ Tela cheia',BT+'position:absolute;right:8px;top:142px;z-index:3;font-size:13px;display:none');
- const mostra=()=>volta.style.display=pode&&!(document.fullscreenElement||document.webkitFullscreenElement)?'block':'none';
- const cheia=()=>{if(pode)Promise.resolve(pedir.call(raiz,{navigationUI:'hide'})).catch(()=>{}).then(mostra)};
- volta.onclick=cheia;for(const ev of['fullscreenchange','webkitfullscreenchange','orientationchange'])addEventListener(ev,()=>setTimeout(medir,400),true);for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,mostra);
- const capa=ui('div','','position:fixed;inset:0;z-index:50;background:#0d0f16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center',document.body);
- ui('div','Vida de Banda','font:italic 700 36px Georgia,serif;color:#f2d27a',capa);
- const entrar=ui('button','▶ Entrar no jogo',BT+'background:#b8175c;font-size:20px;padding:16px 28px',capa);
- if(!pode)ui('div',/iPhone|iPad|iPod/.test(navigator.userAgent)&&window.top===window?'Para jogar em tela cheia no iPhone: toque em Compartilhar, depois em “Adicionar à Tela de Início” e abra pelo ícone.':'Aqui o navegador não permite tela cheia.','font-size:14px;opacity:.8;max-width:320px',capa);
- entrar.onclick=()=>{capa.remove();cheia()};
-})();
 // sala direta entre celulares (PeerJS): o primeiro com o codigo vira o anfitriao
 function salaP2P(){return new Promise(ok=>{
  if(!window.Peer)return ok(null);
@@ -595,7 +579,7 @@ let ultimo=performance.now(),sombra=0;
  if(modo==='bat'){maos.forEach(h=>mover(h,a));const y=Math.PI+bY,p=-.842+bP;cam.lookAt(Math.sin(y)*Math.cos(p),2.25+Math.sin(p),1+Math.cos(y)*Math.cos(p))}else{andar(dt);if(!foco)maosNaTela(a)}
  for(const g of carros){const p=g.position;p.addScaledVector(g.userData.dir,g.userData.vel*dt);if(p.x>70)p.x=-64;else if(p.x<-64)p.x=70;if(p.z>30)p.z=-80;else if(p.z<-80)p.z=30}
  culto();if(modo==='bai'||modo==='gui')pintaBaixo(a);
- sincroniza(a);puxarCabos();if(a-sombra>1000){sombra=a;ren.shadowMap.needsUpdate=true}ren.render(sc,cam);requestAnimationFrame(quadro);
+ sincroniza(a);puxarCabos();ren.render(sc,cam);requestAnimationFrame(quadro);
 })();
 })();
 </script>
@@ -603,7 +587,7 @@ let ultimo=performance.now(),sombra=0;
 (()=>{const VERSAO=8;let tela;
 async function ver(){try{const e=await(await fetch('estado.json?t='+Date.now(),{cache:'no-store'})).json();
  if(e.manutencao){if(!tela){tela=document.createElement('div');tela.textContent='🔧 Em manutenção. O jogo volta já!';tela.style.cssText='position:fixed;inset:0;z-index:99;background:#0d0f16;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 22px system-ui';document.body.appendChild(tela)}}
- else if(e.v>VERSAO)location.reload();else if(tela){tela.remove();tela=null}}catch(x){}}
+ else if(e.v>VERSAO&&sessionStorage.getItem('recarregou')!=e.v){sessionStorage.setItem('recarregou',e.v);location.reload()}else if(tela){tela.remove();tela=null}}catch(x){}}
 ver();setInterval(ver,10000)})();
 </script>
 </body>
