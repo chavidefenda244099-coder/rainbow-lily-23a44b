@@ -327,39 +327,42 @@ const culto=(()=>{const g=pastor.g,[manga,mao]=pastor.bp[0].children.map(o=>o.ma
  const c=document.createElement('canvas');c.width=512;c.height=192;const q=c.getContext('2d'),tx=new T.CanvasTexture(c),balao=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true}));balao.scale.set(1.6,.6,1);balao.position.set(0,2.2,0);balao.raycast=()=>{};g.add(balao);
  // gesto: [giro x, giro z, biblia, inclinação]
  const GESTOS={saudar:[-2.6,.5,0,0],ler:[-1.25,-.1,1,.06],pregar:[-1.1,.35,0,0],apontar:[-1.55,.05,0,.05],orar:[-.5,-.5,0,.22],louvar:[-2.9,.3,0,-.08]};
- // culto completo: hinos e pregação originais; o "hino" é falado devagar sobre um órgão
+ // culto completo; os hinos são os áudios hino1.mp3 e hino2.mp3
  const bloco=(g,t)=>t.split('|').map(f=>[g,f]);
  const ROTEIRO=[].concat(
   bloco('saudar','A paz do Senhor, igreja!|Sejam todos muito bem-vindos à casa de Deus.|Você que veio pela primeira vez, sinta-se em casa.'),
   bloco('orar','Vamos ficar em pé para a oração de abertura.|Senhor, nós te agradecemos por mais este dia.|Recebe o nosso louvor e fala aos nossos corações.|Em nome de Jesus, amém.'),
   bloco('saudar','Agora vamos adorar ao Senhor com um hino.'),
-  bloco('hino','Na tua casa eu quero estar,|com alegria vou cantar.|Tu és a luz do meu viver,|em ti, Senhor, eu vou vencer.|Santo, santo é o Senhor,|fiel em graça e em amor.'),
+  [['hino','Harpa Cristã 305: Campeões da Luz',0]],
   bloco('ler','Abram a Bíblia no Salmo vinte e três.|O Senhor é o meu pastor, nada me faltará.|Deitar-me faz em verdes pastos,|guia-me mansamente a águas tranquilas.|Refrigera a minha alma.'),
   bloco('saudar','Alguns avisos, irmãos.|Domingo de manhã temos a Escola Bíblica.|Depois do culto, tem comunhão no salão.'),
   bloco('louvar','É tempo de ofertar, com alegria e liberdade.|Cada um dê conforme propôs no coração.'),
-  bloco('hino','Eu andava sem direção,|mas achei o teu perdão.|Tua mão me levantou,|teu amor me transformou.|Glória, glória ao Redentor,|para sempre o meu Senhor.'),
+  [['hino','Louvor: Acende Outra Vez',1]],
   bloco('pregar','O tema de hoje é: o Senhor cuida de você.|Davi foi pastor antes de ser rei.|Ele sabia que a ovelha depende de quem cuida dela.|Por isso ele disse: o Senhor é o meu pastor.|Repare: ele não disse um pastor. Disse o meu pastor.|Fé é relacionamento, é conhecer a voz dele.|Primeiro, o pastor provê.|Nada me faltará não quer dizer ter tudo o que se quer.|Quer dizer que o necessário vem das mãos de Deus.|Segundo, o pastor dá descanso.|Tem gente aqui cansada, sem dormir direito.|Deus te convida a parar e confiar.|Terceiro, o pastor está presente no vale.|O salmo não promete uma vida sem vales.|Promete companhia no meio deles.|O vale é lugar de passagem, não é morada.|Continue andando, meu irmão.|Quarto, o pastor prepara um futuro.|A bondade e a misericórdia vão seguir os seus passos.'),
   bloco('apontar','Se você está longe, hoje é dia de voltar.|Jesus disse que é o bom pastor.|Se quiser entregar a vida a ele, levante a sua mão.'),
   bloco('orar','Vamos orar.|Pai, cuida de cada vida neste lugar.|Cura os enfermos e consola os que choram.|Guarda as famílias e dá paz a cada lar.|Em nome de Jesus, amém.'),
-  bloco('hino','Vou em paz, contigo eu vou,|teu cuidado me alcançou.|Pelo vale ou pelo mar,|tua mão vai me guiar.'),
+  [['hino','Harpa Cristã 305: Campeões da Luz',0]],
   bloco('louvar','Que a graça do Senhor Jesus,|o amor de Deus|e a comunhão do Espírito Santo|estejam com todos vocês. Amém!|Vão em paz. Até o próximo culto!'));
  const TOM=[[60,64,67,67,69,67],[65,65,64,62,64,60],[64,67,72,72,71,69],[67,69,67,64,62,60]];
  const voz=window.speechSynthesis;let botao=null;
  let i=0,desdeF=Date.now(),ant=-1,ligado=false,falando=false;
- const criaBotao=()=>{botao=ui('button','🔈 Ouvir o culto',BT+'position:absolute;left:50%;transform:translateX(-50%);top:56px;padding:8px 14px;z-index:2');botao.onclick=()=>{ligado=!ligado;botao.textContent=ligado?'🔇 Parar a voz':'🔈 Ouvir o culto';if(ligado){audio();i=0;ant=-1;
+ const criaBotao=()=>{botao=ui('button','🔈 Ouvir o culto',BT+'position:absolute;left:50%;transform:translateX(-50%);top:56px;padding:8px 14px;z-index:2');botao.onclick=()=>{ligado=!ligado;botao.textContent=ligado?'🔇 Parar a voz':'🔈 Ouvir o culto';if(!ligado)calar();if(ligado){audio();i=0;ant=-1;
+  for(const a of HINOS){a.muted=true;a.play().then(()=>{if(cantando!==a)a.pause()}).catch(()=>{})}
   if(!voz||!window.SpeechSynthesisUtterance){aviso('Este navegador não tem voz. Abra o jogo no Chrome pelo link publicado')}
   else{voz.cancel();voz.resume();const u=new SpeechSynthesisUtterance('Vai começar o culto.');u.lang='pt-BR';voz.speak(u);let ouviu=false;u.onstart=()=>{ouviu=true};setTimeout(()=>{if(!ouviu&&ligado)aviso('A voz não iniciou. Aumente o volume de mídia e abra no Chrome')},3000)}}else if(voz){voz.cancel();falando=false}}};
- const orgao=(n)=>{if(!ac)return;TOM[n%4].forEach((m,k)=>{for(const[d,v]of[[0,.07],[-12,.05]]){const o=ac.createOscillator(),gn=ac.createGain(),t0=ac.currentTime+k*.55;o.type='triangle';o.frequency.value=440*Math.pow(2,(m+d-69)/12);gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(v,t0+.08);gn.gain.linearRampToValueAtTime(0,t0+.6);o.connect(gn);gn.connect(saida);o.start(t0);o.stop(t0+.65)}})};
+ const HINOS=['hino1.mp3','hino2.mp3'].map(u=>{const a=new Audio(u);a.preload='none';a.volume=.85;a.onended=()=>{cantando=null};a.onerror=()=>{cantando=null;aviso('Faltou o arquivo '+u+' junto do index.html')};return a});
+ let cantando=null;const calar=()=>{if(cantando){cantando.pause();cantando=null}};
+ const tocarHino=n=>{calar();const a=HINOS[n];cantando=a;a.muted=false;a.currentTime=0;a.play().catch(()=>{cantando=null;aviso('Toque de novo em Ouvir o culto para liberar o hino')})};
  const falar=(t,hino)=>{if(!voz||!window.SpeechSynthesisUtterance)return;const u=new SpeechSynthesisUtterance(t),pt=voz.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));
   u.lang='pt-BR';u.voice=pt.find(v=>/daniel|antonio|felipe|ricardo|masc|\bmale|ptd/i.test(v.name+v.voiceURI))||pt[0]||null;u.pitch=hino?.9:.7;u.rate=hino?.7:.95;falando=true;u.onend=u.onerror=()=>{falando=false};voz.speak(u)};
  return()=>{const t=Date.now(),dentro=Math.abs(px-cx)<18&&pz<9&&pz>-24;if(!botao)criaBotao();botao.style.display=modo==='igreja'&&dentro&&!foco?'block':'none';
-  if(!dentro&&falando&&voz){voz.cancel();falando=false}
+  if(!dentro&&falando&&voz){voz.cancel();falando=false}if(!dentro)calar();
   const passou=t-desdeF,hino=ROTEIRO[i][0]==='hino',min=hino?3800:3000;
-  if(ant>=0&&passou>min&&(!falando||passou>15000)){i=(i+1)%ROTEIRO.length}
+  if(ant>=0&&passou>min&&!cantando&&(!falando||passou>15000)){i=(i+1)%ROTEIRO.length}
   const[tipo,fala]=ROTEIRO[i],nome=tipo==='hino'?'louvar':tipo,[x,z,b,incl]=GESTOS[nome],br=pastor.bp[1],sn=Math.sin(t/280);
   br.rotation.x+=(x+(nome==='pregar'||nome==='apontar'?sn*.3:0)-br.rotation.x)*.08;br.rotation.z+=(z+(nome==='louvar'||nome==='saudar'?sn*.2:0)-br.rotation.z)*.08;g.rotation.x+=(incl-g.rotation.x)*.06;biblia.visible=!!b;
   balao.visible=t-desdeF<6000||i!==ant;reagir(tipo,i,t);if(i===ant)return;ant=i;desdeF=t;balao.visible=true;
-  if(ligado&&dentro){falar(fala,tipo==='hino');if(tipo==='hino')orgao(i)}
+  if(ligado&&dentro){if(tipo==='hino')tocarHino(ROTEIRO[i][2]);else falar(fala)}
   const texto=(tipo==='hino'?'🎵 ':'')+fala;q.clearRect(0,0,512,192);q.fillStyle='#fffffff0';q.fillRect(0,0,512,192);q.fillStyle='#111';q.font='bold 34px system-ui';q.textAlign='center';q.textBaseline='middle';
   const linhas=[''];for(const p of texto.split(' ')){const j=linhas.length-1,n=(linhas[j]+' '+p).trim();if(q.measureText(n).width>480)linhas.push(p);else linhas[j]=n}
   linhas.forEach((l,j)=>q.fillText(l,256,96+(j-(linhas.length-1)/2)*42));tx.needsUpdate=true}})();
